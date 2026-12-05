@@ -1,0 +1,64 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "Framework/BlackoutPlayerController.h"
+#include "Characters/BlackoutBaseCharacter.h"
+#include "Input/BlackoutGameplayTags.h"
+#include "Input/BlackoutInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+
+void ABlackoutPlayerController::SetupInputComponent()
+{
+	Super::SetupInputComponent();
+	
+	UBlackoutInputComponent* BlackoutInputComponent = Cast<UBlackoutInputComponent>(InputComponent);
+	UEnhancedInputLocalPlayerSubsystem* InputSubsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer());
+	if (!IsValid(BlackoutInputComponent) || !InputSubsystem)
+	{
+		return;
+	}
+	
+	const UBlackoutInputConfig* Config = BlackoutInputConfig.LoadSynchronous();
+	if (!IsValid(Config))
+	{
+		return;
+	}
+	
+	const UInputMappingContext* MappingContext = Config->GetInputMappingContext();
+	if (!MappingContext)
+	{
+		return;
+	}
+	
+	InputSubsystem->AddMappingContext(MappingContext,0);
+	BindPlayerInputs(BlackoutInputComponent, Config);
+}
+
+void ABlackoutPlayerController::BindPlayerInputs(UBlackoutInputComponent* Input,
+	const UBlackoutInputConfig* Config)
+{
+	Input->BindActions(*Config, BlackoutInputTags::BlakoutInputMove, ETriggerEvent::Triggered, this, &ABlackoutPlayerController::InputMove);
+	Input->BindActions(*Config, BlackoutInputTags::BlakoutInputLook, ETriggerEvent::Triggered, this, &ABlackoutPlayerController::InputLook);
+}
+
+void ABlackoutPlayerController::InputMove(const FInputActionValue& Value)
+{
+	ABlackoutBaseCharacter* BlackoutBaseCharacter = GetPawn<ABlackoutBaseCharacter>();
+	if (!IsValid(BlackoutBaseCharacter))
+	{
+		return;
+	}
+	
+	const FVector2D Axes = Value.Get<FVector2D>();
+	const FRotator ViewYaw = FRotator(0.f, GetControlRotation().Yaw, 0.0f);
+	const FRotationMatrix Basis = FRotationMatrix(ViewYaw);
+	
+	BlackoutBaseCharacter->AddMovementInput(Basis.GetUnitAxis(EAxis::X), Axes.Y);
+	BlackoutBaseCharacter->AddMovementInput(Basis.GetUnitAxis(EAxis::Y), Axes.X);
+}
+
+void ABlackoutPlayerController::InputLook(const FInputActionValue& Value)
+{
+	AddYawInput(Value.Get<FVector2D>().X);
+	AddPitchInput(Value.Get<FVector2D>().Y);
+}

@@ -5,6 +5,6 @@
 
 namespace BlackoutInputTags
 {
-	UE_DEFINE_GAMEPLAY_TAG(BlakoutInputMove, "Blackout.InputTag.Move");
-	UE_DEFINE_GAMEPLAY_TAG(BlakoutInputLook, "Blackout.InputTag.Look");
+	UE_DEFINE_GAMEPLAY_TAG(BlackoutInputMove, "Blackout.InputTag.Move");
+	UE_DEFINE_GAMEPLAY_TAG(BlackoutInputLook, "Blackout.InputTag.Look");
 }

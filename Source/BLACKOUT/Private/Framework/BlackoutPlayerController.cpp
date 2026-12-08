@@ -37,8 +37,8 @@ void ABlackoutPlayerController::SetupInputComponent()
 void ABlackoutPlayerController::BindPlayerInputs(UBlackoutInputComponent* Input,
 	const UBlackoutInputConfig* Config)
 {
-	Input->BindActions(*Config, BlackoutInputTags::BlakoutInputMove, ETriggerEvent::Triggered, this, &ABlackoutPlayerController::InputMove);
-	Input->BindActions(*Config, BlackoutInputTags::BlakoutInputLook, ETriggerEvent::Triggered, this, &ABlackoutPlayerController::InputLook);
+	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputMove, ETriggerEvent::Triggered, this, &ABlackoutPlayerController::InputMove);
+	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputLook, ETriggerEvent::Triggered, this, &ABlackoutPlayerController::InputLook);
 }
 
 void ABlackoutPlayerController::InputMove(const FInputActionValue& Value)

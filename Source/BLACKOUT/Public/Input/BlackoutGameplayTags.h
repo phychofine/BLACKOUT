@@ -6,6 +6,6 @@
 
 namespace BlackoutInputTags
 {
-	UE_DECLARE_GAMEPLAY_TAG_EXTERN(BlakoutInputMove);
-	UE_DECLARE_GAMEPLAY_TAG_EXTERN(BlakoutInputLook);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(BlackoutInputMove);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(BlackoutInputLook);
 }

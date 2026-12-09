@@ -23,6 +23,10 @@ private:
 	void BindPlayerInputs(UBlackoutInputComponent* Input, const UBlackoutInputConfig* Config);
 	void InputMove(const FInputActionValue& Value);
 	void InputLook(const FInputActionValue& Value);
+	void InputWalkToggle();
+	void InputSprintStarted();
+	void InputSprintStopped();
+	void InputCrouchToggle();
 	
 private:
 	UPROPERTY(EditAnywhere)

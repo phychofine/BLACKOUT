@@ -39,6 +39,10 @@ void ABlackoutPlayerController::BindPlayerInputs(UBlackoutInputComponent* Input,
 {
 	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputMove, ETriggerEvent::Triggered, this, &ABlackoutPlayerController::InputMove);
 	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputLook, ETriggerEvent::Triggered, this, &ABlackoutPlayerController::InputLook);
+	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputWalkToggle, ETriggerEvent::Started, this, &ABlackoutPlayerController::InputWalkToggle);
+	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputSprint, ETriggerEvent::Started, this, &ABlackoutPlayerController::InputSprintStarted);
+	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputSprint, ETriggerEvent::Completed, this, &ABlackoutPlayerController::InputSprintStopped);
+	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputCrouch, ETriggerEvent::Started, this, &ABlackoutPlayerController::InputCrouchToggle);
 }
 
 void ABlackoutPlayerController::InputMove(const FInputActionValue& Value)
@@ -61,4 +65,20 @@ void ABlackoutPlayerController::InputLook(const FInputActionValue& Value)
 {
 	AddYawInput(Value.Get<FVector2D>().X);
 	AddPitchInput(Value.Get<FVector2D>().Y);
+}
+
+void ABlackoutPlayerController::InputWalkToggle()
+{
+}
+
+void ABlackoutPlayerController::InputSprintStarted()
+{
+}
+
+void ABlackoutPlayerController::InputSprintStopped()
+{
+}
+
+void ABlackoutPlayerController::InputCrouchToggle()
+{
 }

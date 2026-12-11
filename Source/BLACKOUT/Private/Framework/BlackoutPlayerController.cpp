@@ -2,7 +2,8 @@
 
 
 #include "Framework/BlackoutPlayerController.h"
-#include "Characters/BlackoutBaseCharacter.h"
+#include "InputMappingContext.h"
+#include "Input/BlackoutInputConfig.h"
 #include "Input/BlackoutGameplayTags.h"
 #include "Input/BlackoutInputComponent.h"
 #include "EnhancedInputSubsystems.h"
@@ -13,25 +14,26 @@ void ABlackoutPlayerController::SetupInputComponent()
 	
 	UBlackoutInputComponent* BlackoutInputComponent = Cast<UBlackoutInputComponent>(InputComponent);
 	UEnhancedInputLocalPlayerSubsystem* InputSubsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer());
-	if (!IsValid(BlackoutInputComponent) || !InputSubsystem)
+
+	if (!ensureMsgf(IsValid(BlackoutInputComponent), TEXT("Invalid BlackoutInputComponent")) ||
+		!ensureMsgf(IsValid(InputSubsystem), TEXT("Invalid EnhancedInputLocalPlayerSubsystem")))
 	{
 		return;
 	}
 	
-	const UBlackoutInputConfig* Config = BlackoutInputConfig.LoadSynchronous();
-	if (!IsValid(Config))
+	if (!ensureMsgf(IsValid(BlackoutInputConfig), TEXT("Invalid BlackoutInputConfig")))
 	{
 		return;
 	}
 	
-	const UInputMappingContext* MappingContext = Config->GetInputMappingContext();
-	if (!MappingContext)
+	const UInputMappingContext* MappingContext = BlackoutInputConfig->GetInputMappingContext();
+	if (!ensureMsgf(IsValid(MappingContext), TEXT("Invalid InputMappingContext")))
 	{
 		return;
 	}
 	
 	InputSubsystem->AddMappingContext(MappingContext,0);
-	BindPlayerInputs(BlackoutInputComponent, Config);
+	BindPlayerInputs(BlackoutInputComponent, BlackoutInputConfig);
 }
 
 void ABlackoutPlayerController::BindPlayerInputs(UBlackoutInputComponent* Input,
@@ -47,8 +49,8 @@ void ABlackoutPlayerController::BindPlayerInputs(UBlackoutInputComponent* Input,
 
 void ABlackoutPlayerController::InputMove(const FInputActionValue& Value)
 {
-	ABlackoutBaseCharacter* BlackoutBaseCharacter = GetPawn<ABlackoutBaseCharacter>();
-	if (!IsValid(BlackoutBaseCharacter))
+	APawn* BlackoutPawn = GetPawn();
+	if (!IsValid(BlackoutPawn))
 	{
 		return;
 	}
@@ -57,8 +59,8 @@ void ABlackoutPlayerController::InputMove(const FInputActionValue& Value)
 	const FRotator ViewYaw = FRotator(0.f, GetControlRotation().Yaw, 0.0f);
 	const FRotationMatrix Basis = FRotationMatrix(ViewYaw);
 	
-	BlackoutBaseCharacter->AddMovementInput(Basis.GetUnitAxis(EAxis::X), Axes.Y);
-	BlackoutBaseCharacter->AddMovementInput(Basis.GetUnitAxis(EAxis::Y), Axes.X);
+	BlackoutPawn->AddMovementInput(Basis.GetUnitAxis(EAxis::X), Axes.Y);
+	BlackoutPawn->AddMovementInput(Basis.GetUnitAxis(EAxis::Y), Axes.X);
 }
 
 void ABlackoutPlayerController::InputLook(const FInputActionValue& Value)

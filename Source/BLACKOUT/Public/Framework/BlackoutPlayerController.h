@@ -29,6 +29,6 @@ private:
 	void InputCrouchToggle();
 	
 private:
-	UPROPERTY(EditAnywhere)
-	TSoftObjectPtr<UBlackoutInputConfig> BlackoutInputConfig = nullptr;
+	UPROPERTY(EditDefaultsOnly)
+	TObjectPtr<UBlackoutInputConfig> BlackoutInputConfig = nullptr;
 };

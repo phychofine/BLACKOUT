@@ -12,13 +12,7 @@ const UInputAction* UBlackoutInputConfig::FindInputActionByTag(const FGameplayTa
 {
 	if (InputTag.IsValid())
 	{
-		for (const auto& Action : MappedInputActions)
-		{
-			if (Action.Key == InputTag)
-			{
-				return Action.Value;
-			}
-		}
+		return MappedInputActions.FindRef(InputTag);
 	}
 	
 	return nullptr;

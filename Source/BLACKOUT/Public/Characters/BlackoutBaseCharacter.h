@@ -12,5 +12,5 @@ class BLACKOUT_API ABlackoutBaseCharacter : public ACharacter
 	GENERATED_BODY()
 
 public:
-	ABlackoutBaseCharacter();
+	ABlackoutBaseCharacter(const FObjectInitializer& ObjectInitializer);
 };

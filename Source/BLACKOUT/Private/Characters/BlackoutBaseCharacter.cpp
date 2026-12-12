@@ -2,8 +2,10 @@
 
 
 #include "Characters/BlackoutBaseCharacter.h"
+#include "Characters/BlackoutMovementComponent.h"
 
-ABlackoutBaseCharacter::ABlackoutBaseCharacter()
+ABlackoutBaseCharacter::ABlackoutBaseCharacter(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UBlackoutMovementComponent>(CharacterMovementComponentName))
 {
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;
 }

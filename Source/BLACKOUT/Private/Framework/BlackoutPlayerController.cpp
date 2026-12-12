@@ -2,6 +2,7 @@
 
 
 #include "Framework/BlackoutPlayerController.h"
+#include "BlackoutLogChannels.h"
 #include "InputMappingContext.h"
 #include "Input/BlackoutInputConfig.h"
 #include "Input/BlackoutGameplayTags.h"
@@ -11,6 +12,8 @@
 void ABlackoutPlayerController::SetupInputComponent()
 {
 	Super::SetupInputComponent();
+	
+	UE_LOG(LogBlackoutInput, Log, TEXT("SetupInputComponent"));
 	
 	UBlackoutInputComponent* BlackoutInputComponent = Cast<UBlackoutInputComponent>(InputComponent);
 	UEnhancedInputLocalPlayerSubsystem* InputSubsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer());

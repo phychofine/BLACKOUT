@@ -18,17 +18,18 @@ class BLACKOUT_API ABlackoutPlayerController : public APlayerController
 {
 	GENERATED_BODY()
 	
-private:
+protected:
 	virtual void SetupInputComponent() override;
+	
+private:
 	void BindPlayerInputs(UBlackoutInputComponent* Input, const UBlackoutInputConfig* Config);
 	void InputMove(const FInputActionValue& Value);
 	void InputLook(const FInputActionValue& Value);
 	void InputWalkToggle();
 	void InputSprintStarted();
-	void InputSprintStopped();
+	void InputSprintEnded();
 	void InputCrouchToggle();
 	
-private:
 	UPROPERTY(EditDefaultsOnly)
 	TObjectPtr<UBlackoutInputConfig> BlackoutInputConfig = nullptr;
 };

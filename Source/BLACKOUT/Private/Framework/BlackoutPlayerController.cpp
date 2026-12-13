@@ -8,6 +8,8 @@
 #include "Input/BlackoutGameplayTags.h"
 #include "Input/BlackoutInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "Characters/BlackoutBaseCharacter.h"
+#include "Characters/BlackoutMovementComponent.h"
 
 void ABlackoutPlayerController::SetupInputComponent()
 {
@@ -46,8 +48,9 @@ void ABlackoutPlayerController::BindPlayerInputs(UBlackoutInputComponent* Input,
 	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputLook, ETriggerEvent::Triggered, this, &ABlackoutPlayerController::InputLook);
 	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputWalkToggle, ETriggerEvent::Started, this, &ABlackoutPlayerController::InputWalkToggle);
 	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputSprint, ETriggerEvent::Started, this, &ABlackoutPlayerController::InputSprintStarted);
-	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputSprint, ETriggerEvent::Completed, this, &ABlackoutPlayerController::InputSprintStopped);
-	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputCrouch, ETriggerEvent::Started, this, &ABlackoutPlayerController::InputCrouchToggle);
+	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputSprint, ETriggerEvent::Completed, this, &ABlackoutPlayerController::InputSprintEnded);
+	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputSprint, ETriggerEvent::Canceled, this, &ABlackoutPlayerController::InputSprintEnded);
+	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputCrouchToggle, ETriggerEvent::Started, this, &ABlackoutPlayerController::InputCrouchToggle);
 }
 
 void ABlackoutPlayerController::InputMove(const FInputActionValue& Value)
@@ -74,16 +77,38 @@ void ABlackoutPlayerController::InputLook(const FInputActionValue& Value)
 
 void ABlackoutPlayerController::InputWalkToggle()
 {
+	if (ABlackoutBaseCharacter* BlackoutBaseCharacter = GetPawn<ABlackoutBaseCharacter>())
+	{
+		bool bWantsToWalk = BlackoutBaseCharacter->GetWantsToWalk();
+		BlackoutBaseCharacter->SetWantsToWalk(!bWantsToWalk);
+	}
 }
 
 void ABlackoutPlayerController::InputSprintStarted()
 {
+	if (ABlackoutBaseCharacter* BlackoutBaseCharacter = GetPawn<ABlackoutBaseCharacter>())
+	{
+		BlackoutBaseCharacter->SetWantsToSprint(true);
+	}
 }
 
-void ABlackoutPlayerController::InputSprintStopped()
+void ABlackoutPlayerController::InputSprintEnded()
 {
+	if (ABlackoutBaseCharacter* BlackoutBaseCharacter = GetPawn<ABlackoutBaseCharacter>())
+	{
+		BlackoutBaseCharacter->SetWantsToSprint(false);
+	}
 }
 
 void ABlackoutPlayerController::InputCrouchToggle()
 {
+	if (ABlackoutBaseCharacter* BlackoutBaseCharacter = GetPawn<ABlackoutBaseCharacter>())
+	{
+		if (BlackoutBaseCharacter->IsCrouched() || BlackoutBaseCharacter->GetWantsToCrouch())
+		{
+			BlackoutBaseCharacter->UnCrouch();
+			return;
+		}
+		BlackoutBaseCharacter->Crouch();
+	}
 }

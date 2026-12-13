@@ -6,6 +6,8 @@
 #include "GameFramework/Character.h"
 #include "BlackoutBaseCharacter.generated.h"
 
+class UBlackoutMovementComponent;
+
 UCLASS(Abstract)
 class BLACKOUT_API ABlackoutBaseCharacter : public ACharacter
 {
@@ -13,4 +15,16 @@ class BLACKOUT_API ABlackoutBaseCharacter : public ACharacter
 
 public:
 	ABlackoutBaseCharacter(const FObjectInitializer& ObjectInitializer);
+	
+	void SetWantsToWalk(const bool bInWantsToWalk);
+	void SetWantsToSprint(const bool bInWantsToSprint);
+	
+	bool GetWantsToCrouch() const;
+	bool GetWantsToWalk() const;
+	bool GetWantsToSprint() const;
+		
+	virtual void UnPossessed() override;
+	
+private:
+	UBlackoutMovementComponent* GetBlackoutMovementComponentChecked() const;
 };

@@ -11,5 +11,5 @@ namespace BlackoutInputTags
 	
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(BlackoutInputWalkToggle);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(BlackoutInputSprint);
-	UE_DECLARE_GAMEPLAY_TAG_EXTERN(BlackoutInputCrouch);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(BlackoutInputCrouchToggle);
 }

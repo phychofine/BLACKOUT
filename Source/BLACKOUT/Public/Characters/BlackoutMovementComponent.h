@@ -13,5 +13,19 @@ UCLASS()
 class BLACKOUT_API UBlackoutMovementComponent : public UCharacterMovementComponent
 {
 	GENERATED_BODY()
+
+public:
+	UBlackoutMovementComponent();
 	
+	void SetWantsToWalk(const bool bInWantsToWalk);
+	void SetWantsToSprint(const bool bInWantsToSprint);
+	bool GetWantsToWalk() const;
+	bool GetWantsToSprint() const;
+	
+private:
+	UPROPERTY(VisibleInstanceOnly, Transient, Category = "Blackout character movement runtime")
+	uint8 bWantsToWalk : 1;
+	
+	UPROPERTY(VisibleInstanceOnly, Transient, Category = "Blackout character movement runtime")
+	uint8 bWantsToSprint : 1;
 };

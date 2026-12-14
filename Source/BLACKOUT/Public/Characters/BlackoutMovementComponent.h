@@ -3,8 +3,11 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "BlackoutLocomotionTypes.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "BlackoutMovementComponent.generated.h"
+
+class UBlackoutLocomotionConfig;
 
 /**
  * 
@@ -17,10 +20,18 @@ class BLACKOUT_API UBlackoutMovementComponent : public UCharacterMovementCompone
 public:
 	UBlackoutMovementComponent();
 	
+	virtual void UpdateCharacterStateBeforeMovement(float DeltaSeconds) override;
+	virtual float GetMaxSpeed() const override;
+	
 	void SetWantsToWalk(const bool bInWantsToWalk);
 	void SetWantsToSprint(const bool bInWantsToSprint);
 	bool GetWantsToWalk() const;
 	bool GetWantsToSprint() const;
+	
+	EBlackoutGait GetResolvedGait() const;
+	
+private:
+	EBlackoutGait ResolveGait() const;
 	
 private:
 	UPROPERTY(VisibleInstanceOnly, Transient, Category = "Blackout character movement runtime")
@@ -28,4 +39,10 @@ private:
 	
 	UPROPERTY(VisibleInstanceOnly, Transient, Category = "Blackout character movement runtime")
 	uint8 bWantsToSprint : 1;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Blackout character gait settings")
+	TObjectPtr<const UBlackoutLocomotionConfig> BlackoutLocomotionConfig;
+	
+	UPROPERTY(VisibleInstanceOnly, Transient)
+	EBlackoutGait ResolvedGait = EBlackoutGait::Jog;
 };

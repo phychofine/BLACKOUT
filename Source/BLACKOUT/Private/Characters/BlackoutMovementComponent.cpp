@@ -2,7 +2,7 @@
 
 
 #include "Characters/BlackoutMovementComponent.h"
-#include "BlackoutLocomotionConfig.h"
+#include "Locomotion/BlackoutLocomotionConfig.h"
 #include "BlackoutLogChannels.h"
 
 UBlackoutMovementComponent::UBlackoutMovementComponent()
@@ -14,11 +14,15 @@ void UBlackoutMovementComponent::UpdateCharacterStateBeforeMovement(float DeltaS
 {
 	Super::UpdateCharacterStateBeforeMovement(DeltaSeconds);
 		
-	const EBlackoutGait Gait = ResolveGait();
-	if (ResolvedGait != Gait)
+	const FBlackoutGaitResolution LastResolution = ResolveGait();
+	const FBlackoutGaitResolution PreviousResolution = GaitResolution;
+	
+	GaitResolution = LastResolution;
+	if (LastResolution != PreviousResolution)
 	{
-		UE_LOG(LogBlackoutMovement, Verbose, TEXT("[%s] Gait: %s -> %s"), *GetNameSafe(GetOwner()), *UEnum::GetValueAsString(ResolvedGait), *UEnum::GetValueAsString(Gait));
-		ResolvedGait = Gait;
+		UE_LOG(LogBlackoutMovement, Log, TEXT("[F %llu] %s  %s -> %s | want: %s | %.0f / %.0f"),
+			GFrameCounter, *GetNameSafe(GetOwner()), *PreviousResolution.ToString(), *LastResolution.ToString(),
+			*GetIntentString(), Velocity.Size2D(), GetMaxSpeed());
 	}
 }
 
@@ -39,8 +43,8 @@ float UBlackoutMovementComponent::GetMaxSpeed() const
 		return BlackoutLocomotionConfig->GetCrouchSpeed();
 	}
 	
-	const TOptional<float> GaitSpeed = BlackoutLocomotionConfig->FindSpeedByGait(ResolvedGait);
-	if (!ensureMsgf(GaitSpeed, TEXT("[%s] has no speed for %s in locomotion config"), *GetNameSafe(GetOwner()), *UEnum::GetValueAsString(ResolvedGait)))
+	const TOptional<float> GaitSpeed = BlackoutLocomotionConfig->FindSpeedByGait(GaitResolution.Gait);
+	if (!ensureMsgf(GaitSpeed, TEXT("[%s] has no speed for %s in locomotion config"), *GetNameSafe(GetOwner()), *UEnum::GetValueAsString(GaitResolution.Gait)))
 	{
 		return Super::GetMaxSpeed();
 	}
@@ -82,28 +86,67 @@ bool UBlackoutMovementComponent::GetWantsToSprint() const
 
 EBlackoutGait UBlackoutMovementComponent::GetResolvedGait() const
 {
-	return ResolvedGait;
+	return GaitResolution.Gait;
 }
 
-EBlackoutGait UBlackoutMovementComponent::ResolveGait() const
+FBlackoutGaitResolution UBlackoutMovementComponent::ResolveGait() const
 {
+	FBlackoutGaitResolution Resolution = FBlackoutGaitResolution();
+
 	if (IsCrouching())
 	{
-		return EBlackoutGait::Walk;
+		Resolution.Gait = EBlackoutGait::Walk;
+		if (GetWantsToSprint())
+		{
+			Resolution.OverrideReason = EBlackoutGaitOverrideReason::Crouched;
+		}
+		
+		return Resolution;
 	}
 
-	if (GetWantsToSprint() && IsValid(BlackoutLocomotionConfig))
+	if (GetWantsToSprint())
 	{
-		if (Velocity.Size2D() > BlackoutLocomotionConfig->GetMovingThreshold())
+		if (!IsValid(BlackoutLocomotionConfig))
 		{
-			return EBlackoutGait::Run;
+			Resolution.OverrideReason = EBlackoutGaitOverrideReason::NoConfig;
+		}
+		else if (Velocity.Size2D() <= BlackoutLocomotionConfig->GetMovingThreshold())
+		{
+			Resolution.OverrideReason = EBlackoutGaitOverrideReason::NotMoving;
+		}
+		else
+		{
+			Resolution.Gait = EBlackoutGait::Run;
+			return Resolution;
 		}
 	}
 
 	if (GetWantsToWalk())
 	{
-		return EBlackoutGait::Walk;
+		Resolution.Gait = EBlackoutGait::Walk;
 	}
 	
-	return EBlackoutGait::Jog;
+	return Resolution;
+}
+
+FString UBlackoutMovementComponent::GetIntentString() const
+{
+	// At most three entries: inline storage avoids a heap allocation for the array itself.
+	TArray<FString, TInlineAllocator<3>> Intents;
+
+	if (bWantsToWalk)
+	{
+		Intents.Add(TEXT("Walk"));
+	}
+	if (bWantsToSprint)
+	{
+		Intents.Add(TEXT("Sprint"));
+	}
+	if (bWantsToCrouch)
+	{
+		Intents.Add(TEXT("Crouch"));
+	}
+
+	// Join puts the separator only between entries, so no leading or trailing '+'.
+	return Intents.IsEmpty() ? FString(TEXT("-")) : FString::Join(Intents, TEXT("+"));
 }

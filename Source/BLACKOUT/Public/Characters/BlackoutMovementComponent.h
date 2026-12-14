@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "BlackoutLocomotionTypes.h"
+#include "Locomotion/BlackoutLocomotionTypes.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "BlackoutMovementComponent.generated.h"
 
@@ -31,7 +31,8 @@ public:
 	EBlackoutGait GetResolvedGait() const;
 	
 private:
-	EBlackoutGait ResolveGait() const;
+	FBlackoutGaitResolution ResolveGait() const;
+	FString GetIntentString() const;
 	
 private:
 	UPROPERTY(VisibleInstanceOnly, Transient, Category = "Blackout character movement runtime")
@@ -43,6 +44,6 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Blackout character gait settings")
 	TObjectPtr<const UBlackoutLocomotionConfig> BlackoutLocomotionConfig;
 	
-	UPROPERTY(VisibleInstanceOnly, Transient)
-	EBlackoutGait ResolvedGait = EBlackoutGait::Jog;
+	UPROPERTY(VisibleInstanceOnly, Transient, Category = "Blackout character movement runtime")
+	FBlackoutGaitResolution GaitResolution;
 };

@@ -1,8 +1,8 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "BlackoutLocomotionConfig.h"
-#include "BlackoutLocomotionTypes.h"
+#include "Locomotion/BlackoutLocomotionConfig.h"
+#include "Locomotion/BlackoutLocomotionTypes.h"
 #include "Misc/DataValidation.h"
 
 #if WITH_EDITOR

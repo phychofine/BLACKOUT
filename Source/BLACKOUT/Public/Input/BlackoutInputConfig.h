@@ -22,10 +22,18 @@ public:
 	TObjectPtr<const UInputMappingContext> GetInputMappingContext() const;
 	const UInputAction* FindInputActionByTag(const FGameplayTag& InputTag) const;
 	
+#if WITH_EDITOR
+	/**
+	 * Validates the input mapping context and every entry of MappedInputActions.
+	 * Runs on asset save and on manual Validate. Reports errors only: it does not block saving.
+	 */
+	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
+#endif
+	
 private:
 	UPROPERTY(EditAnywhere, Category = "Input")
 	TObjectPtr<const UInputMappingContext> InputMappingContext = nullptr;
 	
-	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	UPROPERTY(EditDefaultsOnly, meta = (Categories = "Blackout.InputTag"), Category = "Input")
 	TMap<FGameplayTag, TObjectPtr<const UInputAction>> MappedInputActions;
 };

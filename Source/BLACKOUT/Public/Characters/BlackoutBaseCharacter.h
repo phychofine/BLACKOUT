@@ -6,11 +6,20 @@
 #include "GameFramework/Character.h"
 #include "BlackoutBaseCharacter.generated.h"
 
+class UBlackoutMovementComponent;
+
 UCLASS(Abstract)
 class BLACKOUT_API ABlackoutBaseCharacter : public ACharacter
 {
 	GENERATED_BODY()
 
 public:
-	ABlackoutBaseCharacter();
+	ABlackoutBaseCharacter(const FObjectInitializer& ObjectInitializer);
+	void ToggleWalk();
+	void StartSprint();
+	void StopSprint();
+	void ToggleCrouch();
+
+private:
+	UBlackoutMovementComponent* GetBlackoutMovementComponentChecked() const;
 };

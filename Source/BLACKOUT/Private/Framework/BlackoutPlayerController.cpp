@@ -11,27 +11,34 @@ void ABlackoutPlayerController::SetupInputComponent()
 {
 	Super::SetupInputComponent();
 	
+	ULocalPlayer* LocalPlayer = GetLocalPlayer();
+	if (!IsValid(LocalPlayer))
+	{
+		return;
+	}
+	
 	UBlackoutInputComponent* BlackoutInputComponent = Cast<UBlackoutInputComponent>(InputComponent);
-	UEnhancedInputLocalPlayerSubsystem* InputSubsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer());
-	if (!IsValid(BlackoutInputComponent) || !InputSubsystem)
+	UEnhancedInputLocalPlayerSubsystem* InputSubsystem = LocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>();
+	
+	if (!ensureMsgf(IsValid(BlackoutInputComponent), TEXT("%s: UEnhancedInputLocalPlayerSubsystem not found on local player '%s"), *GetNameSafe(this), *GetNameSafe(LocalPlayer)) ||
+		!ensureMsgf(IsValid(InputSubsystem), TEXT("InputSubsystem isn`t valid")))
 	{
 		return;
 	}
 	
-	const UBlackoutInputConfig* Config = BlackoutInputConfig.LoadSynchronous();
-	if (!IsValid(Config))
+	if (!ensureMsgf(IsValid(BlackoutInputConfig), TEXT("%s: BlackoutInputConfig is not set. Assign it in the controller Blueprint defaults"), *GetNameSafe(this)))
 	{
 		return;
 	}
 	
-	const UInputMappingContext* MappingContext = Config->GetInputMappingContext();
-	if (!MappingContext)
+	const UInputMappingContext* MappingContext = BlackoutInputConfig->GetInputMappingContext();
+	if (!ensureMsgf(MappingContext, TEXT("Input config '%s' has no Input Mapping Context"), *GetNameSafe(BlackoutInputConfig)))
 	{
 		return;
 	}
 	
 	InputSubsystem->AddMappingContext(MappingContext,0);
-	BindPlayerInputs(BlackoutInputComponent, Config);
+	BindPlayerInputs(BlackoutInputComponent, BlackoutInputConfig);
 }
 
 void ABlackoutPlayerController::BindPlayerInputs(UBlackoutInputComponent* Input,
@@ -39,6 +46,10 @@ void ABlackoutPlayerController::BindPlayerInputs(UBlackoutInputComponent* Input,
 {
 	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputMove, ETriggerEvent::Triggered, this, &ABlackoutPlayerController::InputMove);
 	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputLook, ETriggerEvent::Triggered, this, &ABlackoutPlayerController::InputLook);
+	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputWalk, ETriggerEvent::Started, this, &ABlackoutPlayerController::InputWalk);
+	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputSprint, ETriggerEvent::Started, this, &ABlackoutPlayerController::InputSprintStarted);
+	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputSprint, ETriggerEvent::Completed, this, &ABlackoutPlayerController::InputSprintCompleted);
+	Input->BindActions(*Config, BlackoutInputTags::BlackoutInputCrouch, ETriggerEvent::Started, this, &ABlackoutPlayerController::InputCrouch);
 }
 
 void ABlackoutPlayerController::InputMove(const FInputActionValue& Value)
@@ -61,4 +72,36 @@ void ABlackoutPlayerController::InputLook(const FInputActionValue& Value)
 {
 	AddYawInput(Value.Get<FVector2D>().X);
 	AddPitchInput(Value.Get<FVector2D>().Y);
+}
+
+void ABlackoutPlayerController::InputWalk()
+{
+	if (auto* BlackoutCharacter = GetPawn<ABlackoutBaseCharacter>())
+	{
+		BlackoutCharacter->ToggleWalk();
+	}
+}
+
+void ABlackoutPlayerController::InputSprintStarted()
+{
+	if (auto* BlackoutCharacter = GetPawn<ABlackoutBaseCharacter>())
+	{
+		BlackoutCharacter->StartSprint();
+	}
+}
+
+void ABlackoutPlayerController::InputSprintCompleted()
+{
+	if (auto* BlackoutCharacter = GetPawn<ABlackoutBaseCharacter>())
+	{
+		BlackoutCharacter->StopSprint();
+	}
+}
+
+void ABlackoutPlayerController::InputCrouch()
+{
+	if (auto* BlackoutCharacter = GetPawn<ABlackoutBaseCharacter>())
+	{
+		BlackoutCharacter->ToggleCrouch();
+	}	
 }
